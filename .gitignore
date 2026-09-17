@@ -9,6 +9,7 @@ bin/
 **/bin/
 .vs/
 .vscode/
+.flowagent/
 .DS_Store
 Thumbs.db
 
@@ -26,6 +27,7 @@ Thumbs.db
 !PCF/**/*.config.*
 !PCF/**/*.pcfproj
 !PCF/**/KanbanControl/
+!Screenshots/
 
 # Ignore extracted sample assets not intended for this portfolio repo
 EAS_unpacked/
