@@ -1,212 +1,231 @@
-# 📋 Task Manager — JPMLSolutions Portfolio
+﻿# 📋 Task Manager (Portfolio)
 
-A full-stack enterprise task management application built on the Microsoft Power Platform, demonstrating end-to-end development capabilities across Canvas Apps, Dataverse, Power Automate, PCF Controls, and Azure.
+<div align="center">
+
+![Power Platform](https://img.shields.io/badge/Power%20Platform-Dataverse%20%2B%20Power%20Apps-0078D4?style=for-the-badge)
+![Portfolio](https://img.shields.io/badge/Project-Task%20Manager-6A5ACD?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Portfolio%20Ready-2ECC71?style=for-the-badge)
+
+</div>
+
+A full-stack enterprise task management application built on Microsoft Power Platform, showcasing end-to-end delivery across Canvas Apps, Dataverse, Power Automate, PCF controls, and Azure integration patterns.
+
+This project demonstrates how a low-code platform can support business process orchestration, data governance, user experience design, and custom UI extensions in a realistic enterprise scenario.
+
+---
+
+## 🎯 Business Value
+
+The Task Manager solution is designed for teams that need a structured way to manage work requests, approvals, ownership, and execution visibility.
+
+It supports scenarios such as:
+
+- task creation and assignment
+- approval workflows and manager review
+- status tracking with filters and dashboards
+- kanban visualization for work-in-progress
+- audit and operational transparency through Dataverse records
 
 ---
 
 ## 🏗️ Architecture Overview
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                    Canvas App (End Users)                │
-│  ScrHome │ TaskList │ NewTask │ TaskDetail │ Kanban │ Profile │
-└────────────────────────┬────────────────────────────────┘
-                         │
-┌────────────────────────▼────────────────────────────────┐
-│                  Microsoft Dataverse                     │
-│  tbl_Tasks │ tbl_Users │ tbl_TaskComments               │
-│  dic_Statuses │ dic_Priorities │ dic_Roles               │
-│  tbl_NotificationTemplates                               │
-└──────────┬──────────────────────────┬───────────────────┘
-           │                          │
-┌──────────▼──────────┐  ┌────────────▼──────────────────┐
-│   Power Automate    │  │        Azure                   │
-│  Flow_TaskAssigned  │  │  App Registration              │
-│  Flow_TaskInReview  │  │  Key Vault (lealsolutions-kv)  │
-│  Flow_TaskApproved  │  │  Storage Account               │
-│  Flow_TaskOverdue   │  └────────────────────────────────┘
-└─────────────────────┘
-           │
-┌──────────▼──────────────────────────────────────────────┐
-│         Notifications (Email + Microsoft Teams)          │
-│         Template-driven via tbl_NotificationTemplates    │
-└─────────────────────────────────────────────────────────┘
+```text
+┌────────────────────────────────────────────────────────────────────┐
+│                     Canvas App (End Users)                         │
+│  Home │ Tasks │ New Task │ Task Detail │ Kanban │ Profile         │
+└──────────────────────────────┬─────────────────────────────────────┘
+                               │
+                    ┌──────────▼────────────┐
+                    │   Microsoft Dataverse  │
+                    │ tbl_Tasks              │
+                    │ tbl_Users              │
+                    │ tbl_TaskComments       │
+                    │ dic_Statuses           │
+                    │ dic_Priorities         │
+                    │ dic_Roles              │
+                    │ tbl_NotificationTemplates │
+                    └──────────┬────────────┘
+                               │
+                 ┌─────────────▼─────────────┐
+                 │      Power Automate        │
+                 │ • Flow_TaskAssigned        │
+                 │ • Flow_TaskInReview        │
+                 │ • Flow_TaskApproved        │
+                 │ • Flow_TaskOverdue         │
+                 └─────────────┬─────────────┘
+                               │
+                    ┌──────────▼────────────┐
+                    │        Azure           │
+                    │ App Registration       │
+                    │ Key Vault              │
+                    │ Storage / Diagnostics  │
+                    └───────────────────────┘
 ```
 
 ---
 
-## 🚀 Tech Stack
+## ⚙️ Solution Components
 
-| Layer | Technology |
+### Canvas app areas
+
+| Screen | Purpose |
 |---|---|
-| Frontend | Power Apps Canvas App — Desktop, Modern Controls |
-| Custom Control | PCF Kanban Board — React + TypeScript |
-| Database | Microsoft Dataverse |
-| Automation | Power Automate Cloud Flows |
-| Notifications | Office 365 Outlook + Microsoft Teams |
-| Identity | Azure App Registration (Service Principal) |
-| Secrets | Azure Key Vault |
-| CLI | Power Platform CLI (pac) |
-| Source Control | GitHub |
+| `ScrHome` | Dashboard with KPI indicators and task summaries |
+| `Screen_TaskList` | Search, sort, and filter tasks across the backlog |
+| `Screen_NewTask` | Create new item with validation and business logic |
+| `Screen_TaskDetail` | View, edit, and approve task details |
+| `Screen_Profile` | Display user information and role metadata |
+| `Screen_Kanban` | Board-based work management using a PCF control |
 
----
+### Dataverse model
 
-## 📱 Screens
-
-### ScrHome — Dashboard
-Landing screen showing task metrics, My Tasks gallery, Pending Approval gallery (Manager/Admin only), and status distribution progress bars.
-
-### Screen_TaskList — Task List
-Full task list with live search, status/priority/assignee filters, and sort. Gallery items sourced from `colAllTasks` (flattened via `AddColumns`).
-
-### Screen_NewTask — Create Task
-Manual controls + `Patch()` pattern. Field validation via `varShowErrors` boolean. No Form control used anywhere in the app.
-
-### Screen_TaskDetail — Task Detail & Edit
-`locEditMode` toggle pattern — display and edit controls stacked at the same X/Y, toggled by `Visible`. Includes comments section (tbl_TaskComments) and Approve button (Admin + In Review only).
-
-### Screen_Profile — User Profile
-Display-only. Shows current user's name, email, role badge (coloured pill), and active status. Role and Active are admin-only via Model-driven App — demonstrates data governance.
-
-### Screen_Kanban — Kanban Board (PCF)
-Custom PCF control built in React + TypeScript. Columns driven dynamically from `dic_Statuses`. Cards show title, priority pill, assignee initials, and due date with overdue highlighting. Card click navigates to Screen_TaskDetail via `notifyOutputChanged` + Timer pattern.
-
----
-
-## 🗄️ Dataverse Schema
-
-### Dictionary Tables
 | Table | Purpose |
 |---|---|
-| `dic_Statuses` | Task statuses with color and sort order |
-| `dic_Priorities` | Task priorities with color and sort order |
-| `dic_Roles` | User roles (Admin, Manager, User) |
-| `tbl_NotificationTemplates` | Email/Teams notification templates with placeholders |
+| `tbl_Tasks` | Core task records and work item lifecycle |
+| `tbl_Users` | User profile and role assignment data |
+| `tbl_TaskComments` | Comments and discussion history per task |
+| `dic_Statuses` | Status values and ordering |
+| `dic_Priorities` | Priority configuration and display metadata |
+| `dic_Roles` | User roles such as Admin, Manager, and User |
+| `tbl_NotificationTemplates` | Template-driven notifications and messages |
 
-### Main Tables
-| Table | Purpose |
-|---|---|
-| `tbl_Tasks` | Core task records with lookup references |
-| `tbl_Users` | Application users with role assignment |
-| `tbl_TaskComments` | Task comments (separate table, not JSON on tbl_Tasks) |
-
-**Publisher prefixes:** `crb7a_` (core columns) · `jpml_` (custom lookup/relationship columns)
-
----
-
-## ⚡ Power Automate Flows
-
-All flows follow a **Try/Catch architecture** with **template-driven notifications** via `tbl_NotificationTemplates`.
+### Power Automate flows
 
 | Flow | Trigger | Recipient | Status |
 |---|---|---|---|
-| `Flow_TaskAssigned` | Row added/modified — jpml_assignedto changed | Assigned To | ✅ Built |
-| `Flow_TaskInReview` | Row modified — jpml_status = In Review | Manager | 🔄 Planned |
-| `Flow_TaskApproved` | Row modified — jpml_status = Done | Assigned To | 🔄 Planned |
-| `Flow_TaskOverdue` | Scheduled daily 08:00 | AssignedTo + Manager | 🔄 Planned |
+| `Flow_TaskAssigned` | Task assigned or modified | Assigned user | Built |
+| `Flow_TaskInReview` | Task moved to In Review | Manager | Planned |
+| `Flow_TaskApproved` | Task approved or completed | Assigned user | Planned |
+| `Flow_TaskOverdue` | Scheduled daily check | Users + Manager | Planned |
 
-### Notification Template Placeholders
-`{TaskTitle}` · `{AssignedToName}` · `{ManagerName}` · `{DueDate}` · `{PriorityName}` · `{ApprovedByName}` · `{FlowName}` · `{ErrorMessage}` · `{ErrorTime}`
+---
+
+## 📱 User Experience Highlights
+
+- live task gallery with filtering and sorting
+- approval flow logic for managers and admins
+- kanban-style visual organization using PCF
+- role-aware display patterns and governance
+- modern controls and custom logic built without model-driven form dependency
 
 ---
 
 ## 🔧 PCF Kanban Control
 
-### Project Structure
-```
+The custom component implemented in the `PCF/KanbanPCF` project adds a richer task board experience.
+
+### Key design decisions
+
+- JSON input model for task data instead of dataset-driven controls
+- React class components to avoid hook conflicts inside the PCF host
+- version-based bundle refresh to ensure updated control behavior after deployment
+
+### Project structure
+
+```text
 PCF/KanbanPCF/
 ├── KanbanControl/
-│   ├── ControlManifest.Input.xml   ← declares tasksJson input + selectedTaskId output
-│   ├── index.ts                    ← PCF lifecycle — parses JSON, builds columns
-│   ├── KanbanBoard.tsx             ← React class component — columns + drag events
-│   ├── KanbanCard.tsx              ← card component — title, priority, assignee, date
-│   └── types.ts                   ← TypeScript interfaces
-└── KanbanSolution/                 ← Power Platform solution wrapper
-```
-
-### Key Technical Decisions
-- **JSON string input** instead of dataset — Canvas PCF dataset controls cannot expose lookup field values (`getFormattedValue()` returns null for lookup columns)
-- **Class components** instead of hooks — PCF test harness ships its own React instance causing "Invalid hook call" with functional components
-- **Version bump required** on every deploy — Canvas App caches PCF bundle; manifest version change forces reload
-
-### Build & Deploy
-```bash
-# 1. Bump version in ControlManifest.Input.xml
-# 2. Build PCF
-cd PCF/KanbanPCF && npm run build
-
-# 3. Package solution
-cd PCF/KanbanSolution && dotnet build
-
-# 4. Deploy
-pac solution import --path ./bin/Debug/KanbanSolution.zip
-
-# 5. Publish all customizations in Power Platform portal
+│   ├── ControlManifest.Input.xml
+│   ├── index.ts
+│   ├── KanbanBoard.tsx
+│   ├── KanbanCard.tsx
+│   └── types.ts
+├── package.json
+├── pcfconfig.json
+├── eslint.config.mjs
+├── tsconfig.json
+├── KanbanPCF.pcfproj
+└── node_modules/
 ```
 
 ---
 
-## ☁️ Azure Setup
+## ☁️ Azure and Security
 
-| Resource | Details |
-|---|---|
-| Tenant | JPMLSolutions.onmicrosoft.com |
-| App Registration | PowerAutomate-Service (Client ID: fe0fb11d-...) |
-| Key Vault | lealsolutions-kv — West Europe |
-| Secrets | TenantID, ClientID, ClientSecret |
-| Storage Account | lealsolutionslogs — Key Vault diagnostic logs |
+This solution uses Microsoft platform services for identity and secret handling:
+
+- Azure App Registration for service identity
+- Azure Key Vault for secure configuration
+- Power Platform CLI for deployment and environment management
+- Dataverse as the single source of truth for operational data
+
+---
+
+## 🧩 Solution Package
+
+The repository includes the exported solution package in `Solution/`:
+
+```text
+Solution/
+├── PortfolioTasksManagement_1_0_0_1_managed.zip
+└── README.md
+```
+
+This package represents the managed solution export used for delivery and portfolio demonstration.
 
 ---
 
 ## 📁 Repository Structure
 
-```
+```text
 JPMLSolutions-TaskManager/
 ├── README.md
+├── .gitignore
 ├── Docs/
 │   ├── Azure/
 │   │   └── Azure_Setup.docx
 │   ├── Dataverse/
 │   │   └── Dataverse_Schema.docx
 │   ├── PowerApps/
-│   │   ├── ScrHome/ScrHome.docx
-│   │   ├── Screen_TaskList/Screen_TaskList.docx
-│   │   ├── Screen_NewTask/Screen_NewTask.docx
-│   │   ├── Screen_TaskDetail/Screen_TaskDetail.docx
-│   │   ├── Screen_Profile/Screen_Profile.docx
-│   │   └── Screen_Kanban/Screen_Kanban_PCF.docx
+│   │   ├── ScrHome.docx
+│   │   ├── Screen_TaskList.docx
+│   │   ├── Screen_NewTask.docx
+│   │   ├── Screen_TaskDetail.docx
+│   │   ├── Screen_Profile.docx
+│   │   └── Screen_Kanban_PCF.docx
 │   └── PowerAutomate/
 │       └── PowerAutomate_Flows.docx
 ├── PCF/
-│   └── KanbanPCF/                  ← PCF source code
+│   └── KanbanPCF/
+├── Screenshots/
+│   ├── Screen_Home.png
+│   ├── Screen_Kanban.png
+│   ├── Screen_NewTask.png
+│   ├── Screen_Profile.png
+│   └── Screen_TaskList.png
 ├── Solution/
-│   └── PortfolioTasksManagement_1_0_0_1.zip
-└── Screenshots/
-    ├── 01_ScrHome.png
-    ├── 02_Screen_TaskList.png
-    ├── 03_Screen_NewTask.png
-    ├── 04_Screen_TaskDetail_Display.png
-    ├── 05_Screen_TaskDetail_Edit.png
-    ├── 06_Screen_Profile.png
-    └── 07_Screen_Kanban.png
+│   ├── PortfolioTasksManagement_1_0_0_1_managed.zip
+│   └── README.md
+└── .git/
 ```
 
 ---
 
-## 🎯 Certification Roadmap
+## 🚀 Recommended Next Enhancements
 
-- [ ] PL-900 — Microsoft Power Platform Fundamentals
-- [ ] PL-200 — Microsoft Power Platform Functional Consultant
-- [ ] PL-400 — Microsoft Power Platform Developer
-
----
-
-## 👨‍💻 Author
-
-**João Maia Leal** — Freelance Power Platform Developer  
-JPMLSolutions · Porto, Portugal  
-[LinkedIn](https://linkedin.com/in/) · [GitHub](https://github.com/)
+1. add richer approval history and audit reporting
+2. expand flow coverage for overdue and escalated work
+3. include notification analytics and SLA tracking
+4. add additional user role scenarios and access validation
+5. integrate task data with external systems or Power BI dashboards
 
 ---
 
-*Built with Microsoft Power Platform · React · TypeScript · Azure*
+## 📌 Portfolio Notes
+
+This project demonstrates a complete Microsoft Power Platform solution architecture, combining:
+
+- front-end experience design
+- custom component engineering
+- Dataverse data modeling
+- operational workflow automation
+- enterprise app governance patterns
+
+It is a strong example of how business applications can be delivered with low-code tools while still supporting real-world complexity.
+
+---
+
+## 👤 Author
+
+JPMLSolutions / LealDeveloper
