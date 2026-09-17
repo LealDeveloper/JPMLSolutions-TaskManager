@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<manifest>
+  <control namespace="JPMLSolutions"
+           constructor="KanbanControl"
+           version="1.0.5"
+           display-name-key="Kanban Board"
+           description-key="Kanban board for Task Manager"
+           control-type="virtual">
+
+    <property name="tasksJson"
+              display-name-key="Tasks JSON"
+              description-key="JSON string of flattened tasks from colAllTasks"
+              of-type="SingleLine.Text"
+              usage="input" />
+
+    <property name="selectedTaskId"
+              display-name-key="Selected Task ID"
+              description-key="Output: ID of the card the user clicked"
+              of-type="SingleLine.Text"
+              usage="output" />
+
+    <resources>
+      <code path="index.ts" order="1" />
+    </resources>
+
+  </control>
+</manifest>

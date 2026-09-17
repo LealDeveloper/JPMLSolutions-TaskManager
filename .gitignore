@@ -1,0 +1,32 @@
+# Local tooling and generated assets
+node_modules/
+**/node_modules/
+obj/
+**/obj/
+out/
+**/out/
+bin/
+**/bin/
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Keep project assets, docs, and solution package in the repo
+!README.md
+!Docs/
+!Solution/
+!Solution/*.zip
+!PCF/
+!PCF/**/*.json
+!PCF/**/*.ts
+!PCF/**/*.tsx
+!PCF/**/*.xml
+!PCF/**/*.md
+!PCF/**/*.config.*
+!PCF/**/*.pcfproj
+!PCF/**/KanbanControl/
+
+# Ignore extracted sample assets not intended for this portfolio repo
+EAS_unpacked/
+**/EAS_unpacked/
